@@ -24,7 +24,14 @@ class _Gam3eyasTabState extends State<Gam3eyasTab> {
   String? _error;
   bool _loading = true;
 
-  List<Gam3eya> get _items => (_all.where((g) => g.sectionId == widget.section.id).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)));
+  List<Gam3eya> get _items {
+    final items = _all.where((g) => g.sectionId == widget.section.id).toList();
+    items.sort((a, b) {
+      final byOrder = a.sortOrder.compareTo(b.sortOrder);
+      return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
+    });
+    return items;
+  }
 
   int _nextSortOrder() {
     final values = _items.map((g) => g.sortOrder).toList();
