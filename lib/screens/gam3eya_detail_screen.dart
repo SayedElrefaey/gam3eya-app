@@ -80,7 +80,7 @@ class _Gam3eyaDetailScreenState extends State<Gam3eyaDetailScreen> {
               children: [
                 const Text('تحديد أدوارك', textAlign: TextAlign.right, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cover)),
                 const SizedBox(height: 6),
-                const Text('اختار كل الشهور اللي هي دورك في الجمعية', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: Color(0xFF6B6248))),
+                const Text('اختار الأقساط اللي هي دورك في الجمعية', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: Color(0xFF6B6248))),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 7,
@@ -90,7 +90,7 @@ class _Gam3eyaDetailScreenState extends State<Gam3eyaDetailScreen> {
                     final isSelected = selected.contains(m);
                     return FilterChip(
                       selected: isSelected,
-                      label: Text('شهر $m'),
+                      label: Text('قسط $m'),
                       selectedColor: _turnBlue,
                       checkmarkColor: Colors.white,
                       labelStyle: TextStyle(color: isSelected ? Colors.white : const Color(0xFF1E2E6B), fontWeight: FontWeight.bold),
@@ -138,7 +138,7 @@ class _Gam3eyaDetailScreenState extends State<Gam3eyaDetailScreen> {
       runningBalance += debit - credit;
       totalDebit += debit;
       totalCredit += credit;
-      rows.add(InvoiceRow(date: _fmtDate(s.dueDate), details: 'شهر ${s.monthIdx}', debit: debit, credit: credit, balance: runningBalance, currency: sym));
+      rows.add(InvoiceRow(date: _fmtDate(s.dueDate), details: 'قسط ${s.monthIdx}', debit: debit, credit: credit, balance: runningBalance, currency: sym));
     }
     final bytes = await buildInvoicePdf(
       title: 'فاتورة جمعية',
@@ -216,7 +216,7 @@ class _Gam3eyaDetailScreenState extends State<Gam3eyaDetailScreen> {
             padding: const EdgeInsets.fromLTRB(8, 10, 8, 22),
             children: [
               Row(children: [
-                _statCard('القسط الشهري', '${fmtNum(g.monthlyAmount)} $sym'),
+                _statCard('قيمة القسط', '${fmtNum(g.monthlyAmount)} $sym'),
                 _statCard('الإجمالي', '${fmtNum(g.total)} $sym'),
                 _statCard('المدفوع', '${g.paidCount}/${g.months}'),
               ]),
