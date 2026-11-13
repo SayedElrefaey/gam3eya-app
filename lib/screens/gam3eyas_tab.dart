@@ -61,6 +61,7 @@ class _Gam3eyasTabState extends State<Gam3eyasTab> {
 
   String _intervalLabel(int interval) {
     switch (interval) {
+      case 0: return 'أسبوعي';
       case 3: return 'كل 3 شهور';
       case 6: return 'كل 6 شهور';
       default: return 'شهري';
@@ -95,7 +96,7 @@ class _Gam3eyasTabState extends State<Gam3eyasTab> {
                 const SizedBox(height: 10),
                 TextField(controller: monthsCtrl, textAlign: TextAlign.right, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد الأقساط', border: OutlineInputBorder()), onChanged: (_) => setSt(() {})),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<int>(value: intervalMonths, decoration: const InputDecoration(labelText: 'دورية القسط', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: 1, child: Text('شهري')), DropdownMenuItem(value: 3, child: Text('كل 3 شهور')), DropdownMenuItem(value: 6, child: Text('كل 6 شهور'))], onChanged: (v) => setSt(() => intervalMonths = v ?? 1)),
+                DropdownButtonFormField<int>(value: intervalMonths, decoration: const InputDecoration(labelText: 'دورية القسط', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: 0, child: Text('أسبوعي (كل 7 أيام)')), DropdownMenuItem(value: 1, child: Text('شهري')), DropdownMenuItem(value: 3, child: Text('كل 3 شهور')), DropdownMenuItem(value: 6, child: Text('كل 6 شهور'))], onChanged: (v) => setSt(() => intervalMonths = v ?? 1)),
                 const SizedBox(height: 10),
                 TextField(controller: sortCtrl, textAlign: TextAlign.right, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الترتيب في القائمة (رقم - اختياري)', border: OutlineInputBorder())),
                 const SizedBox(height: 10),
