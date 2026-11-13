@@ -122,7 +122,7 @@ class ApiService {
   }
 
   static Future<void> addGam3eya({required int sectionId, required String name, required String startDate, required int months, required double monthlyAmount, required String currency, int intervalMonths = 1, List<int> myTurnMonths = const [], int sortOrder = 0}) async {
-    if (!const [1, 3, 6].contains(intervalMonths)) throw ApiException('دورية القسط غير صحيحة');
+    if (!const [0, 1, 3, 6].contains(intervalMonths)) throw ApiException('دورية القسط غير صحيحة');
     final res = await _client.post(_uri('gam3eyas'), headers: _headers, body: jsonEncode({'sectionId': sectionId, 'name': name, 'startDate': startDate, 'months': months, 'intervalMonths': intervalMonths, 'monthlyAmount': monthlyAmount, 'currency': currency, 'myTurnMonths': myTurnMonths, 'sortOrder': sortOrder}));
     await _decode(res);
   }
