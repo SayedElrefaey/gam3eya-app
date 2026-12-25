@@ -140,6 +140,28 @@ class ApiService {
     await _decode(res);
   }
 
+  static Future<void> updateGam3eya({
+    required int id,
+    required String name,
+    required int months,
+    required double monthlyAmount,
+    int? sortOrder,
+  }) async {
+    if (months < 1 || monthlyAmount <= 0) {
+      throw ApiException('عدد الأقساط وقيمة القسط غير صحيحة');
+    }
+    final body = <String, dynamic>{
+      'id': id,
+      'name': name,
+      'months': months,
+      'monthlyAmount': monthlyAmount,
+      if (sortOrder != null) 'sortOrder': sortOrder,
+    };
+    final res = await _client.put(_uri('gam3eyas'), headers: _headers, body: jsonEncode(body));
+    await _decode(res);
+  }
+
+
   static Future<void> deleteGam3eya(int id) async {
     final res = await _client.delete(_uri('gam3eyas', {'id': '$id'}), headers: _headers);
     await _decode(res);
