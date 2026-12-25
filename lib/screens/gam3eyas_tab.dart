@@ -177,11 +177,98 @@ class _Gam3eyasTabState extends State<Gam3eyasTab> {
   }
 
   Future<void> _rename(Gam3eya g) async {
-    final ctrl = TextEditingController(text: g.name);
+    final nameCtrl = TextEditingController(text: g.name);
+    final monthsCtrl = TextEditingController(text: g.months.toString());
+    final amountCtrl = TextEditingController(text: g.monthlyAmount.toString());
     final sortCtrl = TextEditingController(text: g.sortOrder.toString());
-    final res = await showDialog<Map<String, String>>(context: context, builder: (ctx) => AlertDialog(title: const Text('تعديل اسم الجمعية'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: ctrl, textAlign: TextAlign.right, decoration: const InputDecoration(labelText: 'اسم الجمعية')), const SizedBox(height: 10), TextField(controller: sortCtrl, textAlign: TextAlign.right, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الترتيب في القائمة'))]), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')), ElevatedButton(onPressed: () => Navigator.pop(ctx, {'name': ctrl.text.trim(), 'sort': sortCtrl.text.trim()}), child: const Text('حفظ'))]));
-    ctrl.dispose(); sortCtrl.dispose();
-    if (res != null && (res['name'] ?? '').isNotEmpty) { try { await ApiService.renameGam3eya(g.id, res['name']!, sortOrder: int.tryParse(res['sort'] ?? '') ?? g.sortOrder); _load(); } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString()))); } }
+    String? error;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: const Text('تعديل بيانات الجمعية', textAlign: TextAlign.right),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  textAlign: TextAlign.right,
+                  decoration: const InputDecoration(labelText: 'اسم الجمعية', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: monthsCtrl,
+                  textAlign: TextAlign.right,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'عدد الأقساط', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: amountCtrl,
+                  textAlign: TextAlign.right,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'قيمة القسط', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: sortCtrl,
+                  textAlign: TextAlign.right,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'الترتيب في القائمة', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'التعديل يطبق على الأقساط غير المسددة فقط. الأقساط المسددة تحتفظ بقيمتها وسجل السداد. لا يمكن تقليل العدد إلى أقل من آخر قسط تم سداده.',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontSize: 12, color: Color(0xFF6B6248)),
+                ),
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(error!, textAlign: TextAlign.right, style: const TextStyle(color: Colors.red)),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: cover, foregroundColor: gold),
+              onPressed: () async {
+                final name = nameCtrl.text.trim();
+                final months = int.tryParse(monthsCtrl.text) ?? 0;
+                final amount = double.tryParse(amountCtrl.text) ?? 0;
+                if (name.isEmpty || months < 1 || amount <= 0) {
+                  setSt(() => error = 'من فضلك أدخل الاسم وعدد الأقساط وقيمة قسط صحيحة');
+                  return;
+                }
+                try {
+                  await ApiService.updateGam3eya(
+                    id: g.id,
+                    name: name,
+                    months: months,
+                    monthlyAmount: amount,
+                    sortOrder: int.tryParse(sortCtrl.text) ?? g.sortOrder,
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _load();
+                } catch (e) {
+                  setSt(() => error = e.toString());
+                }
+              },
+              child: const Text('حفظ التعديلات'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    nameCtrl.dispose();
+    monthsCtrl.dispose();
+    amountCtrl.dispose();
+    sortCtrl.dispose();
   }
 
   Future<void> _delete(Gam3eya g) async {
