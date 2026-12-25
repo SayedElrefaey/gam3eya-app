@@ -54,6 +54,70 @@ class _Gam3eyaDetailScreenState extends State<Gam3eyaDetailScreen> {
     }
   }
 
+  Future<void> _edit() async {
+    final g = _g!;
+    final nameCtrl = TextEditingController(text: g.name);
+    final monthsCtrl = TextEditingController(text: g.months.toString());
+    final amountCtrl = TextEditingController(text: g.monthlyAmount.toString());
+    String? error;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: const Text('تعديل بيانات الجمعية', textAlign: TextAlign.right),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(controller: nameCtrl, textAlign: TextAlign.right, decoration: const InputDecoration(labelText: 'اسم الجمعية', border: OutlineInputBorder())),
+                const SizedBox(height: 10),
+                TextField(controller: monthsCtrl, textAlign: TextAlign.right, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'عدد الأقساط', border: OutlineInputBorder())),
+                const SizedBox(height: 10),
+                TextField(controller: amountCtrl, textAlign: TextAlign.right, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'قيمة القسط', border: OutlineInputBorder())),
+                const SizedBox(height: 8),
+                const Text(
+                  'التعديل يطبق على الأقساط غير المسددة فقط. الأقساط المسددة تحتفظ بقيمتها وسجل السداد. لا يمكن تقليل العدد إلى أقل من آخر قسط تم سداده.',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontSize: 12, color: Color(0xFF6B6248)),
+                ),
+                if (error != null)
+                  Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, textAlign: TextAlign.right, style: const TextStyle(color: Colors.red))),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: cover, foregroundColor: gold),
+              onPressed: () async {
+                final name = nameCtrl.text.trim();
+                final months = int.tryParse(monthsCtrl.text) ?? 0;
+                final amount = double.tryParse(amountCtrl.text) ?? 0;
+                if (name.isEmpty || months < 1 || amount <= 0) {
+                  setSt(() => error = 'من فضلك أدخل الاسم وعدد الأقساط وقيمة قسط صحيحة');
+                  return;
+                }
+                try {
+                  await ApiService.updateGam3eya(id: g.id, name: name, months: months, monthlyAmount: amount, sortOrder: g.sortOrder);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _load();
+                } catch (e) {
+                  setSt(() => error = e.toString());
+                }
+              },
+              child: const Text('حفظ التعديلات'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    nameCtrl.dispose();
+    monthsCtrl.dispose();
+    amountCtrl.dispose();
+  }
+
   Future<void> _togglePaid(int scheduleId) async {
     try {
       await ApiService.togglePaid(scheduleId);
@@ -201,8 +265,9 @@ class _Gam3eyaDetailScreenState extends State<Gam3eyaDetailScreen> {
           title: Text(g.name, style: const TextStyle(fontWeight: FontWeight.w600)),
           actions: [
             PopupMenuButton<String>(
-              onSelected: (v) { if (v == 'invoice') _sendInvoice(); if (v == 'delete') _delete(); },
+              onSelected: (v) { if (v == 'edit') _edit(); if (v == 'invoice') _sendInvoice(); if (v == 'delete') _delete(); },
               itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: Text('تعديل بيانات الجمعية')),
                 PopupMenuItem(value: 'invoice', child: Text('فاتورة PDF')),
                 PopupMenuItem(value: 'delete', child: Text('حذف الجمعية')),
               ],
